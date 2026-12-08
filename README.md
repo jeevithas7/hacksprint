@@ -1,190 +1,89 @@
-# AI-Based Flood Intelligence and Early Emergency Response System (FloodGuard AI)
+# AI-Based Flood Disaster Management System
 
-An AI-powered flood disaster management and decision-support platform built to predict flood risks, assess community and infrastructure impact, prioritize affected regions for emergency intervention, and recommend evacuation and resource allocation measures.
+## Problem Statement
+Floods are among the most frequent and destructive natural disasters, affecting coastal cities, riverfront settlements, and low-lying urban basins. Disaster-management authorities, emergency response teams, and vulnerable residents (such as the elderly, children, and medical-needs households) often struggle during severe rainfall events because traditional weather dashboards only report rainfall or water-level forecasts. Without knowing how many people live in an inundated zone, whether evacuation roads are blocked, or which hospitals and schools are exposed, authorities cannot quickly decide which affected area needs immediate rescue and relief resources first.
 
-**Core Workflow:**
-```
-DATA  →  AI  →  RISK  →  IMPACT  →  PRIORITY  →  ACTION
-```
+## Description
+This project is a web-based decision-support platform that follows a structured **DATA → AI → RISK → IMPACT → PRIORITY → ACTION** workflow to help disaster-management teams predict flood risks and prioritize emergency response:
 
-> **Transparency & Decision-Support Notice:** This hackathon prototype uses a **clearly labeled synthetic flood dataset** (`1,500` records) and **sample demonstration zones** (`12` zones) combined with Scikit-learn AI predictions. All emergency recommendations are **decision-support guidance only** and are **not confirmed official emergency instructions**.
-
----
-
-## Screenshots
-
-| Command Dashboard | Flood Risk Prediction (AI) |
-|---|---|
-| ![Command Dashboard](screenshots/dashboard.png) | ![Risk Prediction](screenshots/prediction.png) |
-
-| Impact & Priority Ranking | Interactive Flood Map |
-|---|---|
-| ![Impact & Priority](screenshots/prioritization.png) | ![Interactive Flood Map](screenshots/map.png) |
-
----
+- **Flood Prediction:** A Scikit-learn `RandomForestClassifier` pipeline (`StandardScaler` + `OneHotEncoder`) analyzes rainfall intensity (`mm/hr`), gauge water level (`m`), 7-day historical rainfall (`mm`), geographical vulnerability score (`1–10`), drainage condition (`Good`, `Moderate`, `Poor`, `Saturated`), and soil moisture (`%`) to classify flood risk into `Low Risk`, `Moderate Risk`, `High Risk`, or `Severe Risk`. The model was trained and evaluated on a clearly labeled synthetic dataset (`1,500` records), achieving `89.67%` accuracy and `87.98%` macro F1-score on the held-out 20% synthetic test split.
+- **Impact Assessment:** Each zone is evaluated for community and infrastructure exposure—population at risk, vulnerable population, road accessibility (`Accessible`, `Partially Blocked`, `Blocked`), nearby hospitals and schools, and critical infrastructure—producing a transparent `0–100` Composite Impact Score.
+- **Risk Prioritization:** Zones are ranked by Composite Impact Score rather than flood probability alone. For example, in the built-in demonstration scenario, **Zone A (Riverside Ward 4)** and **Zone B (Hillside Sector 2)** both have `High Risk` flood probability, but Zone A has `5,000` residents and `Blocked` roads (`82.3/100`, Priority `#3 - Critical`), whereas Zone B has `500` residents and `Accessible` roads (`46.9/100`, Priority `#8 - Elevated`).
+- **Emergency Response:** Generates area-specific, advisory decision-support recommendations (rescue boat dispatch, alternative corridors, vulnerable resident evacuation, hospital/shelter protection, and relief kit estimates) alongside active alerts and downloadable PDF situational reports. All recommendations are explicitly labeled as decision-support guidance and not confirmed official emergency orders.
 
 ## Key Features
+1. **Command Dashboard:** Displays total monitored areas (`12` sample zones), high/severe-risk counts, population potentially affected, immediate assistance areas, a Zone A vs Zone B comparison panel, recent alerts, and Chart.js visualizations.
+2. **AI Flood Risk & Impact Simulator:** Lets users enter hydrological and community exposure parameters (or load presets/existing zones) to predict flood risk class probabilities, inspect key hydrological drivers, view model evaluation metrics, and optionally save results to SQLite.
+3. **Impact-Based Priority Ranking:** Ranks all monitored areas by Composite Impact Score (`0–100`) with filtering by flood risk level and road accessibility.
+4. **Interactive Flood Map:** Uses Leaflet and OpenStreetMap to render color-coded zone markers and flood-perimeter circles with filters (`All Zones`, `High & Severe`, `Blocked Roads`, `Critical Priority`) and a clickable Zone Inspector panel.
+5. **Emergency Response Recommendations:** Produces structured, zone-level recommendations covering swift-water rescue, alternative accessible routes, vulnerable-population evacuation, hospital/school protection, and resource staging with a mandatory decision-support disclaimer.
+6. **Alerts & Downloadable Reports:** Tracks flood alerts with SQLite-persisted `Acknowledge` status, supports CSV priority table export, and generates downloadable PDF situational reports via `fpdf2`.
+7. **Automatic Offline Demo Mode:** Falls back automatically to a client-side simulation engine (`frontend/js/demoData.js`) when the FastAPI backend is unavailable, keeping the dashboard, map, predictions, and printable reports operational.
 
-### A. Command Dashboard
-- Live KPI cards: **Total Monitored Areas**, **High & Severe Risk Areas**, **Population Potentially Affected**, and **Immediate Assistance Areas**.
-- **Flood-Risk Distribution** doughnut chart and **Top Priority Impact Scores** bar chart (`Chart.js`).
-- **Zone A vs Zone B Scenario Spotlight** illustrating impact-based prioritization.
-- Recent flood alerts and priority intervention queue.
+## Technologies Used
+- **Languages:** Python 3.14, HTML5, CSS3, JavaScript
+- **Backend & API Framework:** FastAPI, Uvicorn, Pydantic, `python-dotenv` (exposing local REST endpoints `/api/health`, `/api/dashboard`, `/api/zones`, `/api/predict`, `/api/alerts`, `/api/model/metrics`, `/api/demo/reset`, and `/api/reports/pdf`)
+- **Machine Learning & Data Processing:** Scikit-learn (`Pipeline`, `ColumnTransformer`, `StandardScaler`, `OneHotEncoder`, `RandomForestClassifier`), Pandas, NumPy, Joblib
+- **Database:** SQLite (`database/flood_intelligence.db` initialized from `database/schema.sql`)
+- **Frontend Mapping & Charts:** Leaflet.js with OpenStreetMap tiles, Chart.js
+- **Reporting & Testing:** `fpdf2` (PDF generation), `pytest` & `httpx` (API and integration tests)
+- **Data Provenance Note:** No live external meteorological API is connected in this prototype; all monitored zones and training records use clearly labeled synthetic/sample demonstration datasets.
 
-### B. AI Flood Risk Prediction
-- Scikit-learn `Pipeline` (`StandardScaler` + `OneHotEncoder` + `RandomForestClassifier`) trained on hydrological and terrain features:
-  - Rainfall intensity (`mm/hr`)
-  - Gauge water level (`m`)
-  - 7-day historical rainfall (`mm`)
-  - Geographical vulnerability (`1–10`)
-  - Drainage condition (`Good`, `Moderate`, `Poor`, `Saturated`)
-  - Soil moisture (`%`)
-- Predicts **Low Risk**, **Moderate Risk**, **High Risk**, or **Severe Risk** with class probabilities and explainable key drivers.
-- Includes a **Model Transparency & Evaluation** panel showing Accuracy (`89.7%`), Precision, Recall, Macro F1, and Feature Importance on the held-out synthetic test split.
+## Tools Used
+- **Git & GitHub:** Source version control, repository hosting, and GitHub Actions Pages workflow (`.github/workflows/pages.yml`)
+- **Visual Studio Code & Windows PowerShell:** Code authoring, virtual environment management, and local server execution
+- **pytest & httpx:** Automated unit and FastAPI `TestClient` integration testing
+- **Node.js:** JavaScript syntax validation (`node --check`) and Demo Mode logic verification
+- **Google Chrome (Headless):** UI rendering verification and screenshot capture
+- **Render (`render.yaml`):** Backend web-service deployment configuration
 
-### C. Flood Impact Assessment & D. Risk Prioritization
-Computes a transparent **Composite Impact Score (0–100)** combining:
-1. **Flood Severity Weight (35%)**
-2. **Population & Vulnerability Exposure (28%)**
-3. **Road Isolation Penalty (22%)**
-4. **Critical Infrastructure & Hospitals/Schools (15%)**
+## Team Members
+| Name | Roll Number | Role |
+|---|---|---|
+| [Member 1 Name] | [Roll Number 1] | [Role / Contribution] |
+| [Member 2 Name] | [Roll Number 2] | [Role / Contribution] |
+| [Member 3 Name] | [Roll Number 3] | [Role / Contribution] |
+| [Member 4 Name] | [Roll Number 4] | [Role / Contribution] |
 
-#### Important Example Scenario: Zone A vs Zone B
-| Zone | Flood Risk | Population at Risk | Road Accessibility | Impact Score | Priority Rank |
-|---|---|---|---|---|---|
-| **Zone A: Riverside Ward 4** | High Risk | **5,000** | **Blocked** | **82.3 / 100** | **#3 (Critical)** |
-| **Zone B: Hillside Sector 2** | High Risk | 500 | Accessible | 46.9 / 100 | **#8 (Elevated)** |
-
-Even though both zones have an identical `High Risk` flood classification, **Zone A** is prioritized far higher because 10× more people are exposed and evacuation roads are blocked.
-
-### E. Interactive Flood Map
-- Powered by **Leaflet + OpenStreetMap**.
-- Color-coded markers and perimeter circles (`Severe` = Red, `High` = Orange, `Moderate` = Amber, `Low` = Green) with dark navy ring highlights for Critical Priority / Blocked-Road zones.
-- Interactive filters and a **Zone Inspector** panel on marker click.
-
-### F. Emergency Response Recommendations
-- Generates area-specific guidance for swift-water rescue dispatch, alternative accessible corridors, vulnerable population evacuation, hospital/shelter protection, and estimated relief resource staging.
-- Prominently labeled as **decision-support recommendations only**.
-
-### G. Alerts & Downloadable PDF Reports
-- Filterable alerts feed with persistent **Acknowledge** tracking in SQLite.
-- Server-side **Executive PDF Situational Report** (`fpdf2`) and **Priority Table CSV Export**, plus a printable browser PDF fallback in Demo Mode.
-
----
-
-## Technology Stack
-
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript, Chart.js, Leaflet + OpenStreetMap
-- **Backend:** Python, FastAPI, Uvicorn, Pydantic, `fpdf2`
-- **Machine Learning:** Python, Pandas, NumPy, Scikit-learn, Joblib
-- **Database:** SQLite (`database/flood_intelligence.db`)
-- **Deployment:** GitHub Pages (Frontend via `.github/workflows/pages.yml`) + Render (Backend via `render.yaml`)
-
----
-
-## Project Structure
-
-```text
-hacksprint/
-├── frontend/                   # Static web dashboard (GitHub Pages + Demo Mode ready)
-│   ├── index.html
-│   ├── css/styles.css
-│   └── js/
-│       ├── config.js           # Backend URL & runtime settings
-│       ├── demoData.js         # Client-side Demo Mode fallback engine
-│       ├── api.js              # API client with automatic fallback
-│       ├── charts.js           # Chart.js visualizations
-│       ├── map.js              # Leaflet interactive map controller
-│       └── app.js              # UI state & event controller
-├── backend/                    # FastAPI REST service
-│   ├── main.py                 # API routes & lifecycle
-│   ├── config.py               # Environment config
-│   ├── database.py             # SQLite persistence & seeding
-│   ├── ml_service.py           # Scikit-learn inference wrapper
-│   ├── impact_engine.py        # Impact scoring, ranking & recommendations
-│   └── pdf_report.py           # fpdf2 PDF generator
-├── ml_model/                   # ML training & evaluation pipeline
-│   ├── train_model.py
-│   ├── evaluate_model.py
-│   ├── model.joblib
-│   ├── metrics.json
-│   └── feature_metadata.json
-├── dataset/                    # Synthetic & sample demonstration data
-│   ├── generate_dataset.py
-│   ├── flood_training_data.csv
-│   ├── monitored_zones_seed.json
-│   └── DATASET_README.md
-├── database/                   # SQLite schema & initialization
-│   ├── schema.sql
-│   ├── init_db.py
-│   └── flood_intelligence.db
-├── docs/                       # Detailed documentation
-│   ├── ARCHITECTURE.md
-│   ├── API_REFERENCE.md
-│   ├── DEPLOYMENT.md
-│   └── GITHUB_UPLOAD_GUIDE.md
-├── screenshots/                # Application UI screenshots
-├── tests/                      # Pytest automated test suite
-│   └── test_api_and_ml.py
-├── .github/workflows/pages.yml # Automated GitHub Pages deployment
-├── render.yaml                 # Render backend deployment blueprint
-├── requirements.txt
-├── .env.example
-└── .gitignore
-```
-
----
-
-## Local Setup & Installation
-
-### 1. Clone & Create Virtual Environment
-```bash
-git clone https://github.com/<YOUR_USERNAME>/<REPO_NAME>.git
-cd <REPO_NAME>
-python -m venv .venv
-```
-Activate the virtual environment:
-- **Windows (PowerShell):** `.\.venv\Scripts\Activate.ps1`
-- **macOS / Linux:** `source .venv/bin/activate`
-
-### 2. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Configure Environment (Optional)
-```bash
-cp .env.example .env
-```
-*(Works out of the box with safe defaults; never commit `.env` or API secrets.)*
-
-### 4. Generate Dataset, Train ML Model & Initialize SQLite
-```bash
-python dataset/generate_dataset.py
-python ml_model/train_model.py
-python database/init_db.py
-```
-
-### 5. Run Tests
-```bash
-pytest -v
-```
-
-### 6. Start Backend & Frontend
-Terminal 1 (Backend on port `8000`):
-```bash
-uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-Terminal 2 (Frontend on port `5500`):
-```bash
-python -m http.server 5500 -d frontend --bind 127.0.0.1
-```
-Open [http://127.0.0.1:5500](http://127.0.0.1:5500) in your browser. Interactive API docs are available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
-
----
-
-## Deployment & Demo Mode
-
-- **GitHub Upload:** See [docs/GITHUB_UPLOAD_GUIDE.md](docs/GITHUB_UPLOAD_GUIDE.md).
-- **Render Backend + GitHub Pages Frontend:** See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-- **Automatic Demo Mode:** If the backend is offline or sleeping on Render Free Tier, the frontend automatically switches to **Demo Mode (Offline Fallback)** so every dashboard chart, prediction simulator, priority table, interactive map, and printable report remains 100% functional during live hackathon judging.
+## How to Run
+1. **Clone the repository and enter the project folder:**
+   ```bash
+   git clone https://github.com/jeevithas7/hacksprint.git
+   cd hacksprint
+   ```
+2. **Create and activate a Python virtual environment:**
+   - Windows (PowerShell):
+     ```powershell
+     python -m venv .venv
+     .\.venv\Scripts\Activate.ps1
+     ```
+   - macOS / Linux:
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
+3. **Install Python dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. **Generate the synthetic dataset, train the ML model, and initialize SQLite:**
+   ```bash
+   python dataset/generate_dataset.py
+   python ml_model/train_model.py
+   python database/init_db.py
+   ```
+5. **Run the automated tests:**
+   ```bash
+   pytest -v
+   ```
+6. **Start the FastAPI backend server (Terminal 1):**
+   ```bash
+   uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+   ```
+7. **Start the frontend static server (Terminal 2):**
+   ```bash
+   python -m http.server 5500 -d frontend --bind 127.0.0.1
+   ```
+8. **Open the application in a browser:**
+   - Web Dashboard: `http://127.0.0.1:5500`
+   - FastAPI Interactive API Docs: `http://127.0.0.1:8000/docs`
