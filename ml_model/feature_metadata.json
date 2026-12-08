@@ -1,0 +1,24 @@
+{
+  "numeric_features": [
+    "rainfall_intensity_mm_hr",
+    "water_level_m",
+    "historical_7day_rainfall_mm",
+    "geo_vulnerability_score",
+    "soil_moisture_pct"
+  ],
+  "categorical_features": [
+    "drainage_condition"
+  ],
+  "drainage_options": [
+    "Good",
+    "Moderate",
+    "Poor",
+    "Saturated"
+  ],
+  "risk_classes": [
+    "Low Risk",
+    "Moderate Risk",
+    "High Risk",
+    "Severe Risk"
+  ]
+}

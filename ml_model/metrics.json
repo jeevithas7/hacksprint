@@ -1,0 +1,107 @@
+{
+  "model_name": "RandomForestClassifier (Scikit-learn Pipeline)",
+  "dataset_label": "Synthetic Flood Demonstration Dataset (Non-Real-Time)",
+  "dataset_disclaimer": "Evaluated on held-out 20% split of synthetic demonstration data. Accuracy reflects synthetic hydrological patterns and is not a guarantee on uncalibrated real-world sensors.",
+  "total_records": 1500,
+  "train_records": 1200,
+  "test_records": 300,
+  "classes": [
+    "Low Risk",
+    "Moderate Risk",
+    "High Risk",
+    "Severe Risk"
+  ],
+  "accuracy": 0.8967,
+  "precision_macro": 0.8792,
+  "recall_macro": 0.8812,
+  "f1_macro": 0.8798,
+  "cv_accuracy_mean": 0.8833,
+  "cv_accuracy_std": 0.0163,
+  "confusion_matrix": {
+    "labels": [
+      "Low Risk",
+      "Moderate Risk",
+      "High Risk",
+      "Severe Risk"
+    ],
+    "matrix": [
+      [
+        85,
+        6,
+        0,
+        0
+      ],
+      [
+        2,
+        73,
+        3,
+        0
+      ],
+      [
+        0,
+        4,
+        35,
+        7
+      ],
+      [
+        0,
+        0,
+        9,
+        76
+      ]
+    ]
+  },
+  "per_class_report": {
+    "Low Risk": {
+      "precision": 0.977,
+      "recall": 0.9341,
+      "f1_score": 0.9551,
+      "support": 91
+    },
+    "Moderate Risk": {
+      "precision": 0.8795,
+      "recall": 0.9359,
+      "f1_score": 0.9068,
+      "support": 78
+    },
+    "High Risk": {
+      "precision": 0.7447,
+      "recall": 0.7609,
+      "f1_score": 0.7527,
+      "support": 46
+    },
+    "Severe Risk": {
+      "precision": 0.9157,
+      "recall": 0.8941,
+      "f1_score": 0.9048,
+      "support": 85
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "rainfall_intensity_mm_hr",
+      "importance": 0.2939
+    },
+    {
+      "feature": "water_level_m",
+      "importance": 0.2651
+    },
+    {
+      "feature": "historical_7day_rainfall_mm",
+      "importance": 0.182
+    },
+    {
+      "feature": "soil_moisture_pct",
+      "importance": 0.1088
+    },
+    {
+      "feature": "geo_vulnerability_score",
+      "importance": 0.0765
+    },
+    {
+      "feature": "drainage_condition",
+      "importance": 0.0737
+    }
+  ],
+  "trained_at": "2026-12-08T10:47:19.332006+00:00"
+}

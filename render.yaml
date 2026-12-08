@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: floodguard-ai-api
+    env: python
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+      python dataset/generate_dataset.py
+      python ml_model/train_model.py
+      python database/init_db.py
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: "*"

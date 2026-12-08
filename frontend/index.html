@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FloodGuard AI | Flood Intelligence & Early Emergency Response System</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            <path d="M7 15c1.5 1.2 3.5 1.2 5 0s3.5-1.2 5 0" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">FloodGuard AI</div>
+          <div class="brand-subtitle">Early Response Command</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Command Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="prediction">
+          <span class="nav-icon">🧠</span>
+          <span>Risk Prediction (AI)</span>
+        </button>
+        <button class="nav-item" data-view="prioritization">
+          <span class="nav-icon">🎯</span>
+          <span>Impact &amp; Priority</span>
+        </button>
+        <button class="nav-item" data-view="map">
+          <span class="nav-icon">🗺️</span>
+          <span>Interactive Flood Map</span>
+        </button>
+        <button class="nav-item" data-view="response">
+          <span class="nav-icon">🚑</span>
+          <span>Emergency Response</span>
+        </button>
+        <button class="nav-item" data-view="reports">
+          <span class="nav-icon">🚨</span>
+          <span>Alerts &amp; PDF Reports</span>
+          <span id="navAlertBadge" class="nav-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="workflow-mini">
+          <div class="workflow-mini-title">Decision Pipeline</div>
+          <div class="workflow-mini-chain">DATA → AI → RISK → IMPACT → PRIORITY → ACTION</div>
+        </div>
+        <button id="btnConfigureApi" class="btn btn-outline-light btn-sm full-width">
+          ⚙️ Backend API Settings
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Command Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btnMobileMenu" class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Command Dashboard</h1>
+            <p class="page-subtitle">AI-Based Flood Intelligence &amp; Early Emergency Response System</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="connectionStatus" class="status-pill status-checking" title="Backend connection state">
+            <span class="status-dot"></span>
+            <span id="connectionStatusText">Checking API...</span>
+          </div>
+          <button id="btnResetDemo" class="btn btn-secondary btn-sm" title="Restore sample demonstration dataset">
+            ↺ Reset Scenario
+          </button>
+          <button id="btnDownloadPdfTop" class="btn btn-primary btn-sm">
+            📄 Export PDF Report
+          </button>
+        </div>
+      </header>
+
+      <!-- Transparency & Data Provenance Banner -->
+      <div class="transparency-bar">
+        <span class="transparency-badge">PROTOTYPE &amp; SAMPLE DATA NOTICE</span>
+        <span id="transparencyText">
+          Monitored zones use clearly labeled sample &amp; demonstration scenarios combined with Scikit-learn AI predictions (not live real-time telemetry). Recommendations are decision-support guidance only.
+        </span>
+      </div>
+
+      <!-- Main Content Views -->
+      <main class="content-area">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <!-- Workflow Stepper -->
+          <div class="workflow-banner card">
+            <div class="workflow-step"><span>1. DATA</span><small>Rainfall, Gauge, Pop &amp; Roads</small></div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step"><span>2. AI</span><small>RandomForest Classifier</small></div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step"><span>3. RISK</span><small>Low to Severe Tiers</small></div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step"><span>4. IMPACT</span><small>Exposure &amp; Isolation</small></div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step"><span>5. PRIORITY</span><small>Urgency Ranking</small></div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step highlight"><span>6. ACTION</span><small>Rescue &amp; Evacuation</small></div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Monitored Areas</span>
+                <span class="kpi-icon navy">📍</span>
+              </div>
+              <div id="kpiTotalAreas" class="kpi-value">--</div>
+              <div class="kpi-meta">River, canal &amp; coastal zones</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">High &amp; Severe Risk Areas</span>
+                <span class="kpi-icon red">⚠️</span>
+              </div>
+              <div id="kpiHighRiskAreas" class="kpi-value text-danger">--</div>
+              <div id="kpiSevereSub" class="kpi-meta">Immediate watch required</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Population Potentially Affected</span>
+                <span class="kpi-icon blue">👥</span>
+              </div>
+              <div id="kpiPopAffected" class="kpi-value">--</div>
+              <div id="kpiVulnSub" class="kpi-meta">Including vulnerable groups</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Immediate Assistance Areas</span>
+                <span class="kpi-icon amber">🚨</span>
+              </div>
+              <div id="kpiImmediateAreas" class="kpi-value text-warning">--</div>
+              <div class="kpi-meta">Critical / High priority score &ge; 60</div>
+            </div>
+          </div>
+
+          <!-- Zone A vs Zone B Scenario Spotlight -->
+          <div class="card scenario-spotlight">
+            <div class="scenario-header">
+              <div>
+                <span class="tag tag-info">KEY DECISION-SUPPORT SCENARIO</span>
+                <h2>Impact-Based Prioritization: Why Zone A Outranks Zone B</h2>
+                <p>
+                  Both <strong>Zone A (Riverside Ward 4)</strong> and <strong>Zone B (Hillside Sector 2)</strong> carry a
+                  <strong>High Risk</strong> flood classification. Yet Zone A has <strong>5,000 residents</strong> and
+                  <strong>Blocked roads</strong>, while Zone B has <strong>500 residents</strong> and <strong>Accessible roads</strong>.
+                </p>
+              </div>
+              <button class="btn btn-primary btn-sm" data-goto="prioritization">
+                Compare Full Ranking →
+              </button>
+            </div>
+            <div id="scenarioComparisonGrid" class="scenario-compare-grid"></div>
+          </div>
+
+          <!-- Dashboard Charts + Recent Alerts -->
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Flood-Risk Distribution</h3>
+                <span class="card-tag">All Monitored Zones</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="riskDistributionChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Top Priority Impact Scores</h3>
+                <span class="card-tag">Score (0–100)</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="topPriorityChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid-bottom">
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Alerts &amp; Situation Updates</h3>
+                <button class="btn-link" data-goto="reports">View All Alerts →</button>
+              </div>
+              <div id="dashboardAlertsList" class="alerts-feed"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Priority Intervention Queue (Top 5)</h3>
+                <button class="btn-link" data-goto="response">Action Plans →</button>
+              </div>
+              <div id="dashboardPriorityTable" class="mini-table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: FLOOD RISK PREDICTION -->
+        <section id="view-prediction" class="view-section">
+          <div class="prediction-layout">
+            <!-- Input Form -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>AI Flood Risk &amp; Impact Simulator</h3>
+                  <p class="card-subtitle">Enter hydrological and community exposure parameters to classify risk and compute priority.</p>
+                </div>
+                <div class="preset-buttons">
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnPresetSevere">Severe Preset</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnPresetZoneA">Zone A Preset</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnPresetLow">Low Risk Preset</button>
+                </div>
+              </div>
+
+              <form id="predictionForm" class="form-grid">
+                <div class="form-section-title">Location &amp; Zone Reference</div>
+                <div class="form-group">
+                  <label for="predZoneSelect">Prefill Existing Zone (Optional)</label>
+                  <select id="predZoneSelect">
+                    <option value="">-- Custom / New Zone Assessment --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="predZoneName">Area / Zone Name *</label>
+                  <input type="text" id="predZoneName" required value="Riverfront Demo Sector 9" />
+                </div>
+
+                <div class="form-section-title">Hydrological &amp; Terrain Inputs (ML Features)</div>
+                <div class="form-group">
+                  <label for="predRainfall">Rainfall Intensity (mm/hr) *</label>
+                  <input type="number" id="predRainfall" min="0" max="300" step="0.5" required value="94" />
+                </div>
+                <div class="form-group">
+                  <label for="predWaterLevel">River / Gauge Water Level (m) *</label>
+                  <input type="number" id="predWaterLevel" min="0" max="25" step="0.1" required value="7.0" />
+                </div>
+                <div class="form-group">
+                  <label for="predHistRainfall">7-Day Historical Rainfall (mm) *</label>
+                  <input type="number" id="predHistRainfall" min="0" max="1000" step="1" required value="260" />
+                </div>
+                <div class="form-group">
+                  <label for="predGeoVuln">Geographical Vulnerability (1–10) *</label>
+                  <input type="number" id="predGeoVuln" min="1" max="10" step="0.1" required value="8.4" />
+                </div>
+                <div class="form-group">
+                  <label for="predDrainage">Drainage Condition *</label>
+                  <select id="predDrainage" required>
+                    <option value="Good">Good (Unobstructed storm drains)</option>
+                    <option value="Moderate">Moderate (Partial capacity)</option>
+                    <option value="Poor" selected>Poor (Clogged / low capacity)</option>
+                    <option value="Saturated">Saturated (Overflowing / backflow)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="predSoilMoisture">Soil Moisture / Saturation (%) *</label>
+                  <input type="number" id="predSoilMoisture" min="0" max="100" step="1" required value="86" />
+                </div>
+
+                <div class="form-section-title">Impact &amp; Infrastructure Exposure</div>
+                <div class="form-group">
+                  <label for="predPopulation">Population at Risk *</label>
+                  <input type="number" id="predPopulation" min="0" max="5000000" required value="4800" />
+                </div>
+                <div class="form-group">
+                  <label for="predVulnerable">Vulnerable Population (Elderly/Medical) *</label>
+                  <input type="number" id="predVulnerable" min="0" max="5000000" required value="1200" />
+                </div>
+                <div class="form-group">
+                  <label for="predRoadAccess">Road Accessibility *</label>
+                  <select id="predRoadAccess" required>
+                    <option value="Accessible">Accessible</option>
+                    <option value="Partially Blocked">Partially Blocked</option>
+                    <option value="Blocked" selected>Blocked</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="predHospitals">Nearby Hospitals</label>
+                  <input type="number" id="predHospitals" min="0" max="100" value="2" />
+                </div>
+                <div class="form-group">
+                  <label for="predSchools">Schools (Potential Shelters)</label>
+                  <input type="number" id="predSchools" min="0" max="200" value="3" />
+                </div>
+                <div class="form-group">
+                  <label for="predInfraCrit">Infrastructure Criticality (0–10)</label>
+                  <input type="number" id="predInfraCrit" min="0" max="10" step="0.5" value="8.5" />
+                </div>
+
+                <div class="form-group full-span checkbox-row">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="predSaveZone" checked />
+                    <span>Save assessment to monitored zones &amp; update live priority rankings / map</span>
+                  </label>
+                </div>
+
+                <div class="form-group full-span">
+                  <button type="submit" id="btnRunPrediction" class="btn btn-primary btn-lg full-width">
+                    ⚡ Run AI Flood Risk &amp; Impact Assessment
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Prediction Output & Model Metrics -->
+            <div class="prediction-results-col">
+              <div id="predictionOutputCard" class="card">
+                <div class="card-header">
+                  <h3>Prediction &amp; Impact Output</h3>
+                  <span id="predDataTypeBadge" class="card-tag">Ready to Run</span>
+                </div>
+                <div id="predictionResultBody" class="prediction-placeholder">
+                  Submit parameters on the left to classify flood risk (<strong>Low</strong>, <strong>Moderate</strong>, <strong>High</strong>, or <strong>Severe</strong>), inspect class probabilities, calculate composite impact score, and view decision-support recommendations.
+                </div>
+                <div id="predProbChartWrap" class="chart-container-sm hidden">
+                  <canvas id="predictionProbChart"></canvas>
+                </div>
+              </div>
+
+              <!-- Model Evaluation Card -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>ML Model Transparency &amp; Evaluation</h3>
+                    <p class="card-subtitle">Evaluated on held-out 20% split of clearly labeled synthetic demonstration dataset.</p>
+                  </div>
+                </div>
+                <div id="modelMetricsGrid" class="metrics-mini-grid"></div>
+                <div class="chart-container-sm">
+                  <canvas id="featureImportanceChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: IMPACT ASSESSMENT & RISK PRIORITIZATION -->
+        <section id="view-prioritization" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Impact-Based Emergency Priority Ranking</h3>
+                <p class="card-subtitle">
+                  Zones are ranked by Composite Impact Score (0–100) combining AI Flood Risk Severity (35%), Population &amp; Vulnerability (28%), Road Isolation (22%), and Critical Infrastructure (15%).
+                </p>
+              </div>
+              <div class="filter-bar">
+                <select id="filterRiskLevel" class="select-sm">
+                  <option value="All">All Risk Levels</option>
+                  <option value="Severe Risk">Severe Risk</option>
+                  <option value="High Risk">High Risk</option>
+                  <option value="Moderate Risk">Moderate Risk</option>
+                  <option value="Low Risk">Low Risk</option>
+                </select>
+                <select id="filterRoadStatus" class="select-sm">
+                  <option value="All">All Road States</option>
+                  <option value="Blocked">Blocked Roads</option>
+                  <option value="Partially Blocked">Partially Blocked</option>
+                  <option value="Accessible">Accessible Roads</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Monitored Zone</th>
+                    <th>AI Risk Level</th>
+                    <th>Impact Score</th>
+                    <th>Pop. at Risk (Vulnerable)</th>
+                    <th>Road Access</th>
+                    <th>Hospitals / Schools</th>
+                    <th>Priority Tier</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="priorityTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: INTERACTIVE FLOOD MAP -->
+        <section id="view-map" class="view-section">
+          <div class="map-layout">
+            <div class="card map-card">
+              <div class="card-header">
+                <div>
+                  <h3>Interactive Flood Risk &amp; Priority Map</h3>
+                  <p class="card-subtitle">Click any zone marker to inspect hydrological readings, impact breakdown, and rescue priority.</p>
+                </div>
+                <div class="map-filters">
+                  <button class="btn btn-secondary btn-xs map-filter-btn active" data-map-filter="all">All Zones</button>
+                  <button class="btn btn-secondary btn-xs map-filter-btn" data-map-filter="high_severe">High &amp; Severe</button>
+                  <button class="btn btn-secondary btn-xs map-filter-btn" data-map-filter="blocked">Blocked Roads</button>
+                  <button class="btn btn-secondary btn-xs map-filter-btn" data-map-filter="critical">Critical Priority</button>
+                </div>
+              </div>
+              <div id="floodMap" class="leaflet-map-box"></div>
+              <div class="map-legend">
+                <span><i class="legend-dot severe"></i> Severe Risk</span>
+                <span><i class="legend-dot high"></i> High Risk</span>
+                <span><i class="legend-dot moderate"></i> Moderate Risk</span>
+                <span><i class="legend-dot low"></i> Low Risk</span>
+                <span><i class="legend-ring"></i> Critical Priority / Blocked Access</span>
+              </div>
+            </div>
+
+            <div class="card map-inspector">
+              <div class="card-header">
+                <h3>Zone Inspector</h3>
+              </div>
+              <div id="mapInspectorBody" class="inspector-body">
+                <p class="muted-text">Select a marker on the map to inspect area metrics, critical infrastructure, and tailored recommendations.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: EMERGENCY RESPONSE RECOMMENDATIONS -->
+        <section id="view-response" class="view-section">
+          <div class="disclaimer-callout">
+            <strong>⚠️ Decision-Support Notice:</strong> The operational suggestions below are AI-generated decision-support recommendations derived from flood risk, road isolation, and population exposure. They are <strong>not confirmed official emergency instructions</strong>. Always coordinate with local disaster management authorities before dispatching field units.
+          </div>
+          <div id="recommendationsContainer" class="recommendations-grid"></div>
+        </section>
+
+        <!-- VIEW 6: ALERTS & REPORTS -->
+        <section id="view-reports" class="view-section">
+          <div class="reports-top-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Downloadable Situational Reports</h3>
+                  <p class="card-subtitle">Generate an executive briefing containing KPIs, priority rankings, population impact, and response recommendations.</p>
+                </div>
+              </div>
+              <div class="report-actions">
+                <button id="btnGeneratePdfMain" class="btn btn-primary">
+                  📄 Download Executive PDF Report
+                </button>
+                <button id="btnExportCsv" class="btn btn-secondary">
+                  📊 Export Priority Table (CSV)
+                </button>
+              </div>
+              <p class="muted-text small-note">
+                In Live Backend mode, the PDF is generated server-side via <code>fpdf2</code>. In Demo Mode, a formatted printable PDF briefing opens automatically via your browser.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Alerts Filter &amp; Summary</h3>
+                <select id="alertStatusFilter" class="select-sm">
+                  <option value="All">All Alerts</option>
+                  <option value="Active">Active Only</option>
+                  <option value="Acknowledged">Acknowledged</option>
+                </select>
+              </div>
+              <div id="alertsSummaryStats" class="alerts-stats-row"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Flood Risk Alerts Log</h3>
+              <span class="card-tag">Sorted by Most Recent</span>
+            </div>
+            <div id="fullAlertsList" class="alerts-feed"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Backend API Configuration Modal -->
+  <div id="apiConfigModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="apiModalTitle">Backend API &amp; Demo Mode Settings</h3>
+        <button id="btnCloseModal" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">
+          Connect to your local FastAPI server (<code>http://127.0.0.1:8000</code>) or your deployed Render backend URL. If the backend is unreachable, the app automatically operates in full-featured <strong>Demo Mode</strong>.
+        </p>
+        <div class="form-group">
+          <label for="inputApiBaseUrl">Backend API Base URL</label>
+          <input type="url" id="inputApiBaseUrl" placeholder="http://127.0.0.1:8000" />
+        </div>
+        <div class="form-group checkbox-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="inputForceDemoMode" />
+            <span>Force Offline Demo Mode (client-side simulation)</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnSaveApiConfig" class="btn btn-primary">Save &amp; Reconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Libraries: Chart.js & Leaflet -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- App Modules -->
+  <script src="js/config.js"></script>
+  <script src="js/demoData.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
