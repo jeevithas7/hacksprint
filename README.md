@@ -38,12 +38,14 @@ This project is a web-based decision-support platform that follows a structured 
 - **Render (`render.yaml`):** Backend web-service deployment configuration
 
 ## Team Members
-| Name | Roll Number | Role |
-|---|---|---|
-| [Member 1 Name] | [Roll Number 1] | [Role / Contribution] |
-| [Member 2 Name] | [Roll Number 2] | [Role / Contribution] |
-| [Member 3 Name] | [Roll Number 3] | [Role / Contribution] |
-| [Member 4 Name] | [Roll Number 4] | [Role / Contribution] |
+| Name | Roll Number |
+|---|---|
+| JEEVITHA S | 7376252IT198 |
+| PRANISHA A | 7376252IT283 |
+| KARPAGAVALLI V | 7376251CS240 |
+| JANANI V | 7376252IT191 |
+| ARUNTHATHI K | 7376252AD122 |
+| BHAVADHARANI R | 7376252AD133 |
 
 ## How to Run
 1. **Clone the repository and enter the project folder:**
